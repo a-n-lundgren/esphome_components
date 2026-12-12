@@ -291,7 +291,11 @@ void SonoffD1Output::write_state(light::LightState *state) {
 }
 
 void SonoffD1Output::dump_config() {
-  ESP_LOGCONFIG(TAG, "Sonoff D1 Dimmer: '%s'", this->light_state_ ? this->light_state_->get_name().c_str() : "");
+  char name_buf[esphome::ENTITY_NAME_BUF_SIZE];
+  const char *name = this->light_state_ == nullptr
+                       ? ""
+                       : this->light_state_->get_name_to(name_buf).c_str();
+  ESP_LOGCONFIG(TAG, "Sonoff D1 Dimmer: '%s'", name);
   ESP_LOGCONFIG(TAG, "  Use RM433 Remote: %s", ONOFF(this->use_rm433_remote_));
   ESP_LOGCONFIG(TAG, "  Minimal brightness: %d", this->min_value_);
   ESP_LOGCONFIG(TAG, "  Maximal brightness: %d", this->max_value_);
