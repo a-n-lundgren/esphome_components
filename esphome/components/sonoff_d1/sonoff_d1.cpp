@@ -144,9 +144,12 @@ bool SonoffD1Output::read_ack_(const uint8_t *cmd, const size_t len) {
     ESP_LOGD(TAG, "[%04d] Acknowledge received", this->write_count_);
     return true;
   } else {
+    char ref_buffer_hex[sizeof(ref_buffer) * 2 + 1];
+    format_hex_to(ref_buffer_hex, sizeof(ref_buffer_hex),
+                  ref_buffer, sizeof(ref_buffer));
     ESP_LOGW(TAG, "[%04d] Unexpected acknowledge received (possible clash of RF/HA commands), expected ack was:",
              this->write_count_);
-    ESP_LOGW(TAG, "[%04d] %s", this->write_count_, format_hex_to(ref_buffer, sizeof(ref_buffer)).c_str());
+    ESP_LOGW(TAG, "[%04d] %s", this->write_count_, ref_buffer_hex);
   }
   return false;
 }
@@ -173,8 +176,11 @@ bool SonoffD1Output::write_command_(uint8_t *cmd, const size_t len, bool needs_a
   // 2. UART command initiated by this component can clash with a command initiated by RF
   uint32_t retries = 10;
   do {
+    char ref_buffer_hex[sizeof(cmd) * 2 + 1];
+    format_hex_to(ref_buffer_hex, sizeof(ref_buffer_hex),
+                  cmd, len);
     ESP_LOGV(TAG, "[%04d] Writing to the dimmer:", this->write_count_);
-    ESP_LOGV(TAG, "[%04d] %s", this->write_count_, format_hex_to(cmd, len).c_str());
+    ESP_LOGV(TAG, "[%04d] %s", this->write_count_, ref_buffer_hex);
     this->write_array(cmd, len);
     this->write_count_++;
     if (!needs_ack)
