@@ -146,7 +146,7 @@ bool SonoffD1Output::read_ack_(const uint8_t *cmd, const size_t len) {
   } else {
     ESP_LOGW(TAG, "[%04d] Unexpected acknowledge received (possible clash of RF/HA commands), expected ack was:",
              this->write_count_);
-    ESP_LOGW(TAG, "[%04d] %s", this->write_count_, format_hex_pretty(ref_buffer, sizeof(ref_buffer)).c_str());
+    ESP_LOGW(TAG, "[%04d] %s", this->write_count_, format_hex_pretty_to(ref_buffer, sizeof(ref_buffer)).c_str());
   }
   return false;
 }
@@ -174,7 +174,7 @@ bool SonoffD1Output::write_command_(uint8_t *cmd, const size_t len, bool needs_a
   uint32_t retries = 10;
   do {
     ESP_LOGV(TAG, "[%04d] Writing to the dimmer:", this->write_count_);
-    ESP_LOGV(TAG, "[%04d] %s", this->write_count_, format_hex_pretty(cmd, len).c_str());
+    ESP_LOGV(TAG, "[%04d] %s", this->write_count_, format_hex_pretty_to(cmd, len).c_str());
     this->write_array(cmd, len);
     this->write_count_++;
     if (!needs_ack)
